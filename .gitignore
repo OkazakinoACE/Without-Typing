@@ -1,0 +1,21 @@
+.build/
+.swiftpm/
+*.o
+*.d
+
+# 模擬器／截圖產物
+Without Typing/simulator/*.png
+*.png
+# App 圖標是原始碼資產，要入版（截圖與模型不進 repo，圖標例外）
+!**/AppIcon.appiconset/*.png
+
+# 模型檔（執行期下載，永不入 repo）
+*.mlmodelc
+*.mlpackage
+*.aimodel
+FluidAudio/
+*.mlmodel
+
+# 建置產物（xcodebuild／swift build 輸出，永不入 repo）
+WithoutTyping/build/
+*.dSYM

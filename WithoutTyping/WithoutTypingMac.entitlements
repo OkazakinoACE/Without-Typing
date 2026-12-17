@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 最小 entitlements。
+	     麥克風（audio-input）：hardened runtime 下需要，否則 TCC 拿不到錄音設備。
+	     沙盒維持關閉（不加 com.apple.security.app-sandbox）：全域快捷鍵監聽與
+	     前景 App 貼上都需要直接存取系統資源。 -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
+</dict>
+</plist>

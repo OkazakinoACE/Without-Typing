@@ -1,0 +1,9 @@
+// Config.xcconfig — 集中設定（唯一需要修改的檔案）
+//
+// 只改下面一個變數，bundle ID／App Group／entitlements／程式常數全部跟隨：
+//   WT_ID_PREFIX  你的 App ID 前綴（例如 com.example）
+//
+// Team 不填在這裡：每個 target 在 Xcode 的 Signing & Capabilities 選 Team。
+WT_ID_PREFIX = com.withouttyping
+// App Group 由前綴自動派生，通常不用改。
+WT_APP_GROUP = group.$(WT_ID_PREFIX)

@@ -1,0 +1,118 @@
+# Without Typing Xcode 專案定義（XcodeGen 2.49）
+# 產生方式：~/.local/bin/xcodegen generate（在 WithoutTyping/ 目錄下執行）
+# 重新產生：cd WithoutTyping && ~/.local/bin/xcodegen generate
+name: WithoutTyping
+options:
+  bundleIdPrefix: com.withouttyping
+  deploymentTarget:
+    iOS: "27.0"
+    macOS: "26.0"
+  createIntermediateGroups: true
+
+packages:
+  WithoutTypingCore:
+    path: WithoutTypingCore        # local Swift Package（含 Protocol/Constants/StateMachine 與測試）
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio
+    from: 0.18.6                   # 釘 CoherePipeline 2.0 Nano 支援的首版（含 NemoTextProcessing xcframework binaryTarget）
+
+schemes:
+  WithoutTyping:
+    build:
+      targets:
+        WithoutTyping: all
+  WithoutTypingMac:
+    build:
+      targets:
+        WithoutTypingMac: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+  WithoutTyping:
+    type: application
+    platform: iOS
+    sources:
+      - App                        # 主 App 原始碼（首頁、聽寫、詞庫、onboarding）
+    dependencies:
+      - package: WithoutTypingCore
+        product: WithoutTypingCore
+      - package: FluidAudio        # ASR（CoherePipeline/ModelHub/AudioConverter）
+        product: FluidAudio
+      - target: KeyboardExtension  # embed 鍵盤擴充（進 .app/PlugIns/）
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_NAME: WithoutTyping
+        PRODUCT_BUNDLE_IDENTIFIER: $(WT_ID_PREFIX)
+        INFOPLIST_FILE: App/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SDKROOT: iphoneos          # 多平台專案 xcodegen 不自動寫 SDKROOT，顯式指定
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_ENTITLEMENTS: WithoutTyping.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  KeyboardExtension:
+    type: app-extension            # 鍵盤擴充（app extension）
+    platform: iOS
+    sources:
+      - Keyboard                   # 鍵盤原始碼（KeyboardViewController）
+    dependencies:
+      - package: WithoutTypingCore
+        product: WithoutTypingCore
+      - package: FluidAudio
+        product: FluidAudio
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_NAME: KeyboardExtension
+        PRODUCT_BUNDLE_IDENTIFIER: $(WT_ID_PREFIX).keyboardextension
+        INFOPLIST_FILE: Keyboard/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SDKROOT: iphoneos
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_ENTITLEMENTS: KeyboardExtension.entitlements
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+  # ── Mac 版 ──────────────────────────────────────────────────────────────
+  # 依賴：WithoutTypingCore（local package，已聲明 .macOS(.v26)）＋FluidAudio。
+  # 圖示：AppMac/Assets.xcassets/AppIcon-mac.appiconset（macOS 全尺寸）。
+  # 簽章：Automatic＋「Apple Development」——免費 Apple ID 使用者也能 own 簽章；
+  WithoutTypingMac:
+    type: application
+    platform: macOS
+    sources:
+      - AppMac                     # Mac 專屬 UI/系統整合
+    dependencies:
+      - package: WithoutTypingCore
+        product: WithoutTypingCore
+      - package: FluidAudio
+        product: FluidAudio
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_NAME: WithoutTypingMac
+        PRODUCT_BUNDLE_IDENTIFIER: $(WT_ID_PREFIX).mac
+        INFOPLIST_FILE: AppMac/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SDKROOT: macosx
+        MACOSX_DEPLOYMENT_TARGET: "26.0"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "Apple Development"
+        CODE_SIGN_ENTITLEMENTS: AppMac/WithoutTypingMac.entitlements
+        ENABLE_HARDENED_RUNTIME: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon-mac
